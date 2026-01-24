@@ -25,6 +25,8 @@ interface Customer {
     address: string | null;
 }
 
+import { usePermissions } from "@/lib/use-permissions";
+
 export function CustomerDialog({
     customer,
     initialData,
@@ -33,6 +35,15 @@ export function CustomerDialog({
     initialData?: Partial<Customer>;
 }) {
     const [open, setOpen] = useState(false);
+    const { hasPermission, loading } = usePermissions();
+
+    if (loading) return null;
+
+    const canEdit = hasPermission("customers", "edit");
+    const canAdd = hasPermission("customers", "add");
+
+    if (customer && !canEdit) return null;
+    if (!customer && !canAdd) return null;
 
     async function handleSubmit(formData: FormData) {
         if (customer) {

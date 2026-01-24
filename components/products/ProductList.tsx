@@ -35,6 +35,8 @@ interface Product {
     categoryName: string | null;
 }
 
+import { usePermissions } from "@/lib/use-permissions";
+
 export function ProductList({
     products,
     categories,
@@ -44,6 +46,9 @@ export function ProductList({
     categories: Category[];
     brands: Brand[];
 }) {
+    const { hasPermission, loading } = usePermissions();
+    const canDelete = hasPermission("products", "delete");
+
     return (
         <div className="rounded-md border overflow-x-auto">
             <Table>
@@ -72,20 +77,22 @@ export function ProductList({
                                 <TableCell>{product.brandName || "-"}</TableCell>
                                 <TableCell>{product.productCode || "-"}</TableCell>
                                 <TableCell>{product.categoryName || "Uncategorized"}</TableCell>
-                                <TableCell>${product.price}</TableCell>
+                                <TableCell>₹{product.price}</TableCell>
                                 <TableCell>{product.stock}</TableCell>
                                 <TableCell className="text-right">
                                     <div className="flex justify-end gap-2">
                                         <ProductDialog categories={categories} brands={brands} product={product} />
-                                        <form action={deleteProduct.bind(null, product.id)}>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="text-red-500 hover:text-red-700 hover:bg-red-100"
-                                            >
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
-                                        </form>
+                                        {canDelete && (
+                                            <form action={deleteProduct.bind(null, product.id)}>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="text-red-500 hover:text-red-700 hover:bg-red-100"
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </Button>
+                                            </form>
+                                        )}
                                     </div>
                                 </TableCell>
                             </TableRow>

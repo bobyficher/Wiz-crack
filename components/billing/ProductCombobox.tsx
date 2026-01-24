@@ -75,7 +75,7 @@ export function ProductCombobox({ products, selectedId, onSelect }: ProductCombo
                                         <span>{product.name}</span>
                                         <div className="flex gap-2 text-xs text-muted-foreground">
                                             {product.productCode && <span>{product.productCode}</span>}
-                                            <span>${product.price}</span>
+                                            <span>₹{product.price}</span>
                                         </div>
                                     </div>
                                 </CommandItem>

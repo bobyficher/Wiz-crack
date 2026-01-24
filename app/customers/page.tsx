@@ -6,6 +6,9 @@ import { SearchInput } from "@/components/ui/SearchInput";
 
 export const dynamic = "force-dynamic";
 
+import { verifyPermission } from "@/lib/auth-helpers";
+import Forbidden from "@/components/Forbidden";
+
 export default async function CustomersPage({
     searchParams,
 }: {
@@ -13,6 +16,9 @@ export default async function CustomersPage({
         query?: string;
     }>;
 }) {
+    const canView = await verifyPermission("customers", "view");
+    if (!canView) return <Forbidden />;
+
     const { query } = await searchParams;
     const customers = await getCustomers(query);
 

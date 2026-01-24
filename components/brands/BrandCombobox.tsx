@@ -16,7 +16,7 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
-import { BrandDialog } from "./BrandDialog";
+
 
 interface Brand {
     id: number;
@@ -52,14 +52,7 @@ export function BrandCombobox({
             <PopoverContent className="w-full p-0">
                 <Command>
                     <CommandInput placeholder="Search brand..." />
-                    <CommandEmpty>
-                        <div className="p-2 text-center">
-                            <p className="text-sm text-muted-foreground mb-2">
-                                No brand found.
-                            </p>
-                            <BrandDialog />
-                        </div>
-                    </CommandEmpty>
+                    <CommandEmpty>No brand found.</CommandEmpty>
                     <CommandGroup>
                         {brands.map((brand) => (
                             <CommandItem

@@ -4,7 +4,13 @@ import { BillingForm } from "@/components/billing/BillingForm";
 
 export const dynamic = "force-dynamic";
 
+import { verifyPermission } from "@/lib/auth-helpers";
+import Forbidden from "@/components/Forbidden";
+
 export default async function BillingPage() {
+    const canView = await verifyPermission("billing", "view");
+    if (!canView) return <Forbidden />;
+
     const customers = await getCustomers();
     const products = await getProducts();
 

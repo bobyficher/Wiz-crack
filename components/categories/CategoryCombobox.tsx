@@ -16,7 +16,7 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
-import { CategoryDialog } from "./CategoryDialog";
+
 
 interface Category {
     id: number;
@@ -52,14 +52,7 @@ export function CategoryCombobox({
             <PopoverContent className="w-full p-0">
                 <Command>
                     <CommandInput placeholder="Search category..." />
-                    <CommandEmpty>
-                        <div className="p-2 text-center">
-                            <p className="text-sm text-muted-foreground mb-2">
-                                No category found.
-                            </p>
-                            <CategoryDialog />
-                        </div>
-                    </CommandEmpty>
+                    <CommandEmpty>No category found.</CommandEmpty>
                     <CommandGroup>
                         {categories.map((category) => (
                             <CommandItem

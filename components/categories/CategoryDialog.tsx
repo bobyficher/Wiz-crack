@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createCategory, updateCategory } from "@/actions/categories";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Plus, Pencil } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -23,8 +24,21 @@ interface Category {
     description: string | null;
 }
 
+import { usePermissions } from "@/lib/use-permissions";
+
 export function CategoryDialog({ category }: { category?: Category }) {
     const [open, setOpen] = useState(false);
+    const { hasPermission, loading } = usePermissions();
+
+    const router = useRouter();
+
+    if (loading) return null;
+
+    const canEdit = hasPermission("categories", "edit");
+    const canAdd = hasPermission("categories", "add");
+
+    if (category && !canEdit) return null;
+    if (!category && !canAdd) return null;
 
     async function handleSubmit(formData: FormData) {
         if (category) {
@@ -33,6 +47,7 @@ export function CategoryDialog({ category }: { category?: Category }) {
             await createCategory(formData);
         }
         setOpen(false);
+        router.refresh();
     }
 
     return (
@@ -43,7 +58,7 @@ export function CategoryDialog({ category }: { category?: Category }) {
                         <Pencil className="h-4 w-4" />
                     </Button>
                 ) : (
-                    <Button>
+                    <Button type="button">
                         <Plus className="mr-2 h-4 w-4" /> Add Category
                     </Button>
                 )}

@@ -96,10 +96,10 @@ export function SalesChart() {
                                     fontSize={12}
                                     tickLine={false}
                                     axisLine={false}
-                                    tickFormatter={(value) => `$${value}`}
+                                    tickFormatter={(value) => `₹${value}`}
                                 />
                                 <Tooltip
-                                    formatter={(value: number) => [`$${value.toFixed(2)}`, "Revenue"]}
+                                    formatter={(value: number) => [`₹${value.toFixed(2)}`, "Revenue"]}
                                     labelStyle={{ color: "black" }}
                                 />
                                 <Area

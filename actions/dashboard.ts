@@ -2,29 +2,52 @@
 
 import { db } from "@/db";
 import { invoices, products, categories, customers } from "@/db/schema";
-import { count, desc, sql } from "drizzle-orm";
+import { count, desc, sql, eq, and } from "drizzle-orm";
+import { requireAuth } from "@/lib/auth-helpers";
 
 export async function getDashboardStats() {
-    const [invoiceCount] = await db.select({ count: count() }).from(invoices);
-    const [productCount] = await db.select({ count: count() }).from(products);
-    const [categoryCount] = await db.select({ count: count() }).from(categories);
-    const [customerCount] = await db.select({ count: count() }).from(customers);
+    const user = await requireAuth();
+    const shopId = (user as any).shopId;
+
+    if (!shopId) {
+        throw new Error("Shop ID not found. Please log out and log back in to refresh your session.");
+    }
+
+    const [invoiceCount] = await db
+        .select({ count: count() })
+        .from(invoices)
+        .where(eq(invoices.shopId, shopId));
+    const [productCount] = await db
+        .select({ count: count() })
+        .from(products)
+        .where(eq(products.shopId, shopId));
+    const [categoryCount] = await db
+        .select({ count: count() })
+        .from(categories)
+        .where(eq(categories.shopId, shopId));
+    const [customerCount] = await db
+        .select({ count: count() })
+        .from(customers)
+        .where(eq(customers.shopId, shopId));
 
     const [revenue] = await db
         .select({
             total: sql<number>`sum(${invoices.totalAmount})`,
         })
-        .from(invoices);
+        .from(invoices)
+        .where(eq(invoices.shopId, shopId));
 
     const recentInvoices = await db
         .select()
         .from(invoices)
+        .where(eq(invoices.shopId, shopId))
         .orderBy(desc(invoices.createdAt))
         .limit(5);
 
     const recentProducts = await db
         .select()
         .from(products)
+        .where(eq(products.shopId, shopId))
         .orderBy(desc(products.createdAt))
         .limit(5);
 
@@ -40,6 +63,13 @@ export async function getDashboardStats() {
 }
 
 export async function getSalesData(range: string) {
+    const user = await requireAuth();
+    const shopId = (user as any).shopId;
+
+    if (!shopId) {
+        throw new Error("Shop ID not found. Please log out and log back in to refresh your session.");
+    }
+
     const now = new Date();
     let startDate = new Date();
     let interval = "day"; // default
@@ -70,7 +100,10 @@ export async function getSalesData(range: string) {
             interval = "year";
             break;
         case "all":
-            const firstInvoice = await db.select({ date: sql<string>`min(${invoices.createdAt})` }).from(invoices);
+            const firstInvoice = await db
+                .select({ date: sql<string>`min(${invoices.createdAt})` })
+                .from(invoices)
+                .where(eq(invoices.shopId, shopId));
             if (firstInvoice[0]?.date) {
                 startDate = new Date(firstInvoice[0].date);
             } else {
@@ -106,7 +139,12 @@ export async function getSalesData(range: string) {
             amount: sql<number>`sum(${invoices.totalAmount})`,
         })
         .from(invoices)
-        .where(sql`${invoices.createdAt} >= ${startDate.toISOString()}`)
+        .where(
+            and(
+                sql`${invoices.createdAt} >= ${startDate.toISOString()}`,
+                eq(invoices.shopId, shopId)
+            )
+        )
         .groupBy(sql`date_trunc('${sql.raw(truncType)}', ${invoices.createdAt})`)
         .orderBy(sql`date_trunc('${sql.raw(truncType)}', ${invoices.createdAt})`);
 

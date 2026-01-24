@@ -10,6 +10,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { useRouter } from "next/navigation";
 import { CustomerCombobox } from "./CustomerCombobox";
 import { ProductCombobox } from "./ProductCombobox";
+import { useToast } from "@/hooks/use-toast";
 
 interface Customer {
     id: number;
@@ -31,6 +32,8 @@ interface InvoiceItem {
     priceAtSale: number;
 }
 
+import { usePermissions } from "@/lib/use-permissions";
+
 export function BillingForm({
     customers,
     products,
@@ -43,9 +46,13 @@ export function BillingForm({
     const [items, setItems] = useState<InvoiceItem[]>([]);
     const [selectedProduct, setSelectedProduct] = useState<string>("");
     const [quantity, setQuantity] = useState<number>(1);
+    const { hasPermission, loading } = usePermissions();
+    const canCreateInvoice = hasPermission("invoices", "add");
 
     const handleAddItem = () => {
         if (!selectedProduct || quantity <= 0 || isNaN(quantity)) return;
+        // ... rest of the function
+
 
         const product = products.find((p) => p.id.toString() === selectedProduct);
         if (!product) return;
@@ -93,11 +100,43 @@ export function BillingForm({
         return items.reduce((sum, item) => sum + item.priceAtSale * item.quantity, 0);
     };
 
+    const { toast } = useToast();
+
     const handleSubmit = async () => {
         if (!selectedCustomer || items.length === 0) return;
 
-        await createInvoice(parseInt(selectedCustomer), items);
-        router.push("/invoices");
+        try {
+            const result = await createInvoice(parseInt(selectedCustomer), items);
+
+            if (result && 'whatsappSent' in result) {
+                if (result.whatsappSent) {
+                    toast({
+                        title: "Invoice Created & Sent",
+                        description: "Invoice was successfully sent to customer via WhatsApp.",
+                    });
+                } else {
+                    toast({
+                        title: "Invoice Created",
+                        description: "Invoice created but failed to send via WhatsApp. Check console for details.",
+                        variant: "warning",
+                    });
+                }
+            } else {
+                // Fallback for types or if result is void (shouldn't happen with updated action)
+                toast({
+                    title: "Invoice Created",
+                    description: "Invoice was successfully created.",
+                });
+            }
+
+            router.push("/invoices");
+        } catch (error) {
+            toast({
+                title: "Error",
+                description: "Failed to create invoice.",
+                variant: "destructive",
+            });
+        }
     };
 
     return (
@@ -167,6 +206,7 @@ export function BillingForm({
                                 onClick={handleAddItem}
                                 className="w-full"
                                 disabled={
+                                    !canCreateInvoice ||
                                     !selectedProduct ||
                                     quantity <= 0 ||
                                     (selectedProduct
@@ -181,6 +221,7 @@ export function BillingForm({
                     </div>
 
                     <div className="border rounded-md mt-4">
+                        {/* ... table header ... */}
                         <div className="grid grid-cols-12 gap-4 p-4 font-medium border-b bg-muted/50">
                             <div className="col-span-6">Product</div>
                             <div className="col-span-2 text-right">Price</div>
@@ -201,18 +242,19 @@ export function BillingForm({
                                 >
                                     <div className="col-span-6">{product?.name}</div>
                                     <div className="col-span-2 text-right">
-                                        ${item.priceAtSale.toFixed(2)}
+                                        ₹{item.priceAtSale.toFixed(2)}
                                     </div>
                                     <div className="col-span-2 text-right">{item.quantity}</div>
                                     <div className="col-span-2 flex justify-between items-center pl-4">
                                         <span>
-                                            ${(item.priceAtSale * item.quantity).toFixed(2)}
+                                            ₹{(item.priceAtSale * item.quantity).toFixed(2)}
                                         </span>
                                         <Button
                                             variant="ghost"
                                             size="icon"
                                             className="h-8 w-8 text-red-500"
                                             onClick={() => handleRemoveItem(index)}
+                                            disabled={!canCreateInvoice}
                                         >
                                             <Trash2 className="h-4 w-4" />
                                         </Button>
@@ -224,12 +266,12 @@ export function BillingForm({
                 </CardContent>
                 <CardFooter className="flex justify-between items-center border-t p-6 bg-muted/50">
                     <div className="text-lg font-bold">
-                        Total: ${calculateTotal().toFixed(2)}
+                        Total: ₹{calculateTotal().toFixed(2)}
                     </div>
                     <Button
                         size="lg"
                         onClick={handleSubmit}
-                        disabled={!selectedCustomer || items.length === 0}
+                        disabled={!canCreateInvoice || !selectedCustomer || items.length === 0}
                     >
                         Generate Invoice
                     </Button>

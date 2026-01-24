@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { Sidebar } from "@/components/layout/Sidebar";
+import { AppShell } from "@/components/layout/AppShell";
+import { Providers } from "@/components/providers";
+import { Toaster } from "@/components/ui/toaster";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -18,12 +20,12 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className} suppressHydrationWarning>
-        <div className="h-full relative">
-          <Sidebar />
-          <main className="md:pl-72 pb-10">
+        <Providers>
+          <AppShell>
             {children}
-          </main>
-        </div>
+          </AppShell>
+          <Toaster />
+        </Providers>
       </body>
     </html>
   );

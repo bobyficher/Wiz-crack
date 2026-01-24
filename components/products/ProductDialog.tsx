@@ -45,6 +45,8 @@ interface Product {
     categoryId: number | null;
 }
 
+import { usePermissions } from "@/lib/use-permissions";
+
 export function ProductDialog({
     categories,
     brands,
@@ -61,6 +63,15 @@ export function ProductDialog({
     const [selectedCategory, setSelectedCategory] = useState<string | undefined>(
         product?.categoryId?.toString()
     );
+    const { hasPermission, loading } = usePermissions();
+
+    if (loading) return null;
+
+    const canEdit = hasPermission("products", "edit");
+    const canAdd = hasPermission("products", "add");
+
+    if (product && !canEdit) return null;
+    if (!product && !canAdd) return null;
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();

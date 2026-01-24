@@ -6,6 +6,9 @@ import { SearchInput } from "@/components/ui/SearchInput";
 
 export const dynamic = "force-dynamic";
 
+import { verifyPermission } from "@/lib/auth-helpers";
+import Forbidden from "@/components/Forbidden";
+
 export default async function InvoicesPage({
     searchParams,
 }: {
@@ -14,6 +17,9 @@ export default async function InvoicesPage({
         sort?: string;
     }>;
 }) {
+    const canView = await verifyPermission("invoices", "view");
+    if (!canView) return <Forbidden />;
+
     const { query, sort } = await searchParams;
     const invoices = await getInvoices(query, sort);
 

@@ -10,9 +10,12 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
-import { Eye } from "lucide-react";
+import { Eye, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { sendInvoiceToWhatsApp } from "@/actions/whatsapp";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 interface Invoice {
     id: number;
@@ -21,9 +24,41 @@ interface Invoice {
     status: string | null;
     customerName: string | null;
     customerEmail: string | null;
+    customerPhone: string | null;
 }
 
 export function InvoiceList({ invoices }: { invoices: Invoice[] }) {
+    const [sendingId, setSendingId] = useState<number | null>(null);
+    const { toast } = useToast();
+
+    async function handleSendWhatsApp(invoiceId: number, customerPhone: string | null) {
+        if (!customerPhone) {
+            toast({
+                title: "Error",
+                description: "Customer phone number not available",
+                variant: "destructive",
+            });
+            return;
+        }
+
+        setSendingId(invoiceId);
+        try {
+            await sendInvoiceToWhatsApp(invoiceId);
+            toast({
+                title: "Success",
+                description: "Invoice sent to WhatsApp successfully!",
+            });
+        } catch (error) {
+            toast({
+                title: "Error",
+                description: error instanceof Error ? error.message : "Failed to send WhatsApp message",
+                variant: "destructive",
+            });
+        } finally {
+            setSendingId(null);
+        }
+    }
+
     return (
         <div className="rounded-md border overflow-x-auto">
             <Table>
@@ -41,7 +76,7 @@ export function InvoiceList({ invoices }: { invoices: Invoice[] }) {
                 <TableBody>
                     {invoices.length === 0 ? (
                         <TableRow>
-                            <TableCell colSpan={6} className="text-center">
+                            <TableCell colSpan={7} className="text-center">
                                 No invoices found.
                             </TableCell>
                         </TableRow>
@@ -54,7 +89,7 @@ export function InvoiceList({ invoices }: { invoices: Invoice[] }) {
                                 </TableCell>
                                 <TableCell>{invoice.customerName || "Unknown"}</TableCell>
                                 <TableCell>{invoice.customerEmail || "-"}</TableCell>
-                                <TableCell>${invoice.totalAmount}</TableCell>
+                                <TableCell>₹{invoice.totalAmount}</TableCell>
                                 <TableCell>
                                     <Badge
                                         variant={invoice.status === "paid" ? "default" : "secondary"}
@@ -63,11 +98,22 @@ export function InvoiceList({ invoices }: { invoices: Invoice[] }) {
                                     </Badge>
                                 </TableCell>
                                 <TableCell className="text-right">
-                                    <Link href={`/invoices/${invoice.id}`}>
-                                        <Button variant="ghost" size="icon">
-                                            <Eye className="h-4 w-4" />
+                                    <div className="flex justify-end gap-2">
+                                        <Link href={`/invoices/${invoice.id}`}>
+                                            <Button variant="ghost" size="icon">
+                                                <Eye className="h-4 w-4" />
+                                            </Button>
+                                        </Link>
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            onClick={() => handleSendWhatsApp(invoice.id, invoice.customerPhone)}
+                                            disabled={sendingId === invoice.id || !invoice.customerPhone}
+                                            title={!invoice.customerPhone ? "No phone number" : "Send to WhatsApp"}
+                                        >
+                                            <MessageCircle className={`h-4 w-4 ${invoice.customerPhone ? 'text-green-600' : 'text-gray-400'}`} />
                                         </Button>
-                                    </Link>
+                                    </div>
                                 </TableCell>
                             </TableRow>
                         ))

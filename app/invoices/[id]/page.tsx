@@ -81,9 +81,18 @@ export default async function InvoiceDetailsPage({
                         <div className="flex justify-between">
                             <span className="text-muted-foreground">Total Amount:</span>
                             <span className="font-bold text-lg">
-                                ${invoice.totalAmount}
+                                ₹{invoice.totalAmount}
                             </span>
                         </div>
+                        {invoice.createdByName && (
+                            <div className="flex justify-between pt-4 border-t mt-4">
+                                <span className="text-muted-foreground">Billed By:</span>
+                                <div className="text-right">
+                                    <div className="font-medium">{invoice.createdByName}</div>
+                                    <div className="text-xs text-muted-foreground">{invoice.createdByEmail}</div>
+                                </div>
+                            </div>
+                        )}
                     </CardContent>
                 </Card>
             </div>
@@ -109,13 +118,13 @@ export default async function InvoiceDetailsPage({
                                         {item.productName}
                                     </TableCell>
                                     <TableCell className="text-right">
-                                        ${item.priceAtSale}
+                                        ₹{item.priceAtSale}
                                     </TableCell>
                                     <TableCell className="text-right">
                                         {item.quantity}
                                     </TableCell>
                                     <TableCell className="text-right">
-                                        $
+                                        ₹
                                         {(
                                             parseFloat(item.priceAtSale) * item.quantity
                                         ).toFixed(2)}

@@ -20,7 +20,12 @@ interface Category {
     createdAt: Date | null;
 }
 
+import { usePermissions } from "@/lib/use-permissions";
+
 export function CategoryList({ categories }: { categories: Category[] }) {
+    const { hasPermission, loading } = usePermissions();
+    const canDelete = hasPermission("categories", "delete");
+
     return (
         <div className="rounded-md border overflow-x-auto">
             <Table>
@@ -46,15 +51,17 @@ export function CategoryList({ categories }: { categories: Category[] }) {
                                 <TableCell className="text-right">
                                     <div className="flex justify-end gap-2">
                                         <CategoryDialog category={category} />
-                                        <form action={deleteCategory.bind(null, category.id)}>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="text-red-500 hover:text-red-700 hover:bg-red-100"
-                                            >
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
-                                        </form>
+                                        {canDelete && (
+                                            <form action={deleteCategory.bind(null, category.id)}>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="text-red-500 hover:text-red-700 hover:bg-red-100"
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </Button>
+                                            </form>
+                                        )}
                                     </div>
                                 </TableCell>
                             </TableRow>

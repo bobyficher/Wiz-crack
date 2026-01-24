@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DollarSign, Package, Tags, Users } from "lucide-react";
+import { Package, Tags, Users } from "lucide-react";
 import { getDashboardStats } from "@/actions/dashboard";
 import { format } from "date-fns";
 import { SalesChart } from "@/components/dashboard/SalesChart";
@@ -18,11 +18,11 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
+            <span className="h-4 w-4 text-muted-foreground font-bold flex items-center justify-center">₹</span>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              ${stats.totalRevenue.toFixed(2)}
+              ₹{stats.totalRevenue.toFixed(2)}
             </div>
             <p className="text-xs text-muted-foreground">Lifetime revenue</p>
           </CardContent>
@@ -82,7 +82,7 @@ export default async function DashboardPage() {
                       </p>
                     </div>
                     <div className="ml-auto font-medium">
-                      +${invoice.totalAmount}
+                      +₹{invoice.totalAmount}
                     </div>
                   </div>
                 ))}
@@ -109,7 +109,7 @@ export default async function DashboardPage() {
                         Stock: {product.stock}
                       </p>
                     </div>
-                    <div className="ml-auto font-medium">${product.price}</div>
+                    <div className="ml-auto font-medium">₹{product.price}</div>
                   </div>
                 ))}
               </div>
